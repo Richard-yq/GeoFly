@@ -129,4 +129,6 @@ open --env GEOFLY_FAKE=1 dist/GeoFly.app
 
 請只用在自己的裝置上。有些遊戲和 App 禁止模擬定位，使用後可能被停權。
 
-GeoFly 使用並內附 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)（GPL‑3.0）。
+## 授權
+
+GeoFly 以 [GPL‑3.0](LICENSE) 授權釋出，使用並內附 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)（GPL‑3.0）。
