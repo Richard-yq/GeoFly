@@ -44,6 +44,7 @@ enum Pace: String, CaseIterable, Identifiable {
 
 @MainActor @Observable
 final class AppModel {
+    var installer = IPhoneInstaller()
     // Device
     private(set) var device = DeviceStatus()
     private(set) var phones: [Phone] = []
@@ -119,6 +120,7 @@ final class AppModel {
         Task { [weak self] in
             while let self {
                 self.tick()
+                self.installer.renewIfNeeded(self.selectedPhone)
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }

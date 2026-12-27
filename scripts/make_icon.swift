@@ -1,8 +1,10 @@
 // Draws the GeoFly icon, a winged potato: swift scripts/make_icon.swift <output.iconset>
+// or, for the iPhone (square, no margin):  swift scripts/make_icon.swift <output.png>
 import AppKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+let square = out.pathExtension == "png"
+if !square { try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true) }
 
 func rgb(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: alpha)
@@ -28,7 +30,7 @@ func bothSides(_ body: () -> Void) {
 }
 
 func paint() {
-    let tile = NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 188, yRadius: 188)
+    let tile = NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: square ? 0 : 188, yRadius: square ? 0 : 188)
     NSGraphicsContext.saveGraphicsState()
     tile.addClip()
     NSGradient(starting: rgb(0x6CCBFF), ending: rgb(0xD9F4FF))!.draw(in: tile, angle: -90)
@@ -118,11 +120,17 @@ func draw(_ px: Int) -> Data {
                                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     let scale = NSAffineTransform(); scale.scale(by: CGFloat(px) / 1024); scale.concat()
+    if square {
+        // iOS rounds the corners itself: fill them and enlarge the tile to the edges.
+        NSGradient(starting: rgb(0x6CCBFF), ending: rgb(0xD9F4FF))!.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024), angle: -90)
+        let grow = NSAffineTransform(); grow.scale(by: 1024 / 824); grow.translateX(by: -100, yBy: -100); grow.concat()
+    }
     paint()
     return rep.representation(using: .png, properties: [:])!
 }
 
-for size in [16, 32, 128, 256, 512] {
+if square { try draw(1024).write(to: out) }
+for size in square ? [] : [16, 32, 128, 256, 512] {
     try draw(size).write(to: out.appendingPathComponent("icon_\(size)x\(size).png"))
     try draw(size * 2).write(to: out.appendingPathComponent("icon_\(size)x\(size)@2x.png"))
 }

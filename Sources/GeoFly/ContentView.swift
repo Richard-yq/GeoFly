@@ -321,6 +321,7 @@ struct PhoneRow: View {
 
 struct ConnectionPanel: View {
     @Bindable var model: AppModel
+    let install: (Phone) -> Void
     let dismiss: () -> Void
 
     var body: some View {
@@ -347,6 +348,7 @@ struct ConnectionPanel: View {
                 }
                 .buttonStyle(PrimaryButton())
             }
+            InstallSection(model: model, open: install)
         }
         .padding(16)
         .frame(width: 290)
@@ -356,6 +358,7 @@ struct ConnectionPanel: View {
 struct DevicePill: View {
     @Bindable var model: AppModel
     @State private var showConnection = false
+    @State private var installing: Phone?
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
@@ -376,7 +379,10 @@ struct DevicePill: View {
             .buttonStyle(.plain)
             .glass(Capsule())
             .help("連線設定")
-            .popover(isPresented: $showConnection, arrowEdge: .bottom) { ConnectionPanel(model: model) { showConnection = false } }
+            .popover(isPresented: $showConnection, arrowEdge: .bottom) {
+                ConnectionPanel(model: model, install: { showConnection = false; installing = $0 }) { showConnection = false }
+            }
+            .sheet(item: $installing) { InstallSheet(installer: model.installer, phone: $0) }
 
             if model.applied != nil {
                 Button { model.restoreRealLocation() } label: {

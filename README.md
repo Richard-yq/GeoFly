@@ -2,11 +2,16 @@
 
 # GeoFly
 
-在 MacBook 上模擬 iPhone 的 GPS 位置，支援傳輸線與 Wi‑Fi。不需要越獄、管理員密碼或 API key。
+模擬 iPhone 的 GPS 位置。可以從 MacBook 用傳輸線或 Wi‑Fi 控制，也可以把 GeoFly 裝進 iPhone，**不帶 Mac 直接在手機上改**。不需要越獄、管理員密碼或 API key。
 
 - **定點**：搜尋地點、輸入座標或點地圖，直接傳送過去
 - **路線**：點幾個位置，沿著道路移動，可單程、來回或循環
 - **搖桿**：用搖桿、方向鍵或 WASD 自由移動
+
+| 你想要 | 看這裡 |
+| --- | --- |
+| 從 Mac 控制 iPhone | [第一次安裝](#第一次安裝) |
+| 直接在 iPhone 上改位置 | 先完成上面那項，再看 [iPhone 版](#iphone-版) |
 
 ## 開始之前
 
@@ -65,6 +70,69 @@ GeoFly 右上角顯示手機名稱和**綠燈**就完成了。第一次可能要
 
 點右上角的手機名稱選擇要用哪一台，一次使用一台。選定後，斷線也不會自動換到別台。切換時，原本那台若仍連線，會先恢復真實位置。
 
+## iPhone 版
+
+需要 GeoFly 1.3 以上。裝好後，地圖、搜尋、收藏、路線和搖桿都能直接在手機上使用。
+
+### 1. 準備
+
+| 需要 | 說明 |
+| --- | --- |
+| Xcode 16 以上 | 到 Mac 的 App Store 免費下載，**打開一次**並完成安裝，有詢問時請勾選 iOS |
+| Apple ID | 在 Xcode › Settings › Accounts 登入，免費的就可以 |
+| WireGuard | 在 iPhone 的 [App Store](https://apps.apple.com/app/id1441195209) 免費下載，先不用設定 |
+
+GeoFly 使用 Xcode 裡的帳號簽章，不會看到你的 Apple ID 密碼。
+
+### 2. 從 Mac 安裝
+
+1. 用傳輸線接上 iPhone 並解鎖，等 GeoFly 右上角亮**綠燈**。
+2. 點右上角的手機名稱，在「iPhone 版 GeoFly」按「**安裝**」，再按「**開始安裝**」。
+3. macOS 若詢問鑰匙圈，輸入 Mac 的登入密碼並按「**永遠允許**」。
+4. 在 iPhone 打開 **設定 › 一般 › VPN 與裝置管理**，點你的 Apple ID，按「**信任**」。
+
+### 3. 在 iPhone 上設定（只要一次）
+
+1. 打開 GeoFly，會看到「連線設定」。第 1 項「和 Mac 配對」應該已經打勾。
+2. 按「**將通道加入 WireGuard**」，在分享選單選 WireGuard，並允許加入 VPN 設定。
+3. 在 WireGuard 打開 **GeoFly** 的開關，再回到 GeoFly，第 2 項會打勾。
+4. 允許使用位置。沒有這個權限，離開 GeoFly 後位置就會恢復。
+
+這個通道只在手機內部運作，讓 iPhone 連回自己，不會把上網流量送到別處。iPhone 一次只能開一個 VPN，所以模擬時不能同時使用其他 VPN。
+
+### 4. 使用
+
+打開 WireGuard 的 GeoFly 開關，選好地點按「**傳送到這裡**」。用完按「**恢復**」。模擬期間請讓 GeoFly 留在背景，不要從 App 切換器滑掉。
+
+> 目前在 iOS 26.6.1 上確認過傳送與恢復。長時間鎖定畫面，以及只用行動網路的情況還沒有完整測試。
+
+### 7 天後要更新
+
+免費 Apple ID 的簽章只有 7 天，這是 Apple 的限制；付費開發者帳號約一年。到期後 App 會打不開，更新後就能繼續用，收藏和設定都會保留。
+
+- **手動**：Mac 和 iPhone 在同一個 Wi‑Fi，點 GeoFly 右上角的手機名稱，按「**更新**」。不用接線。
+- **自動**：在同一個地方打開「**到期前自動續簽**」。Mac 上的 GeoFly 要開著，會在到期前兩天重新安裝；iPhone 正在使用 GeoFly 時會先等待。
+
+請不要從 iPhone 刪除 GeoFly，否則收藏會消失，通道也要重新設定。
+
+### iPhone 版遇到問題
+
+| 狀況 | 解決方式 |
+| --- | --- |
+| 需要 Xcode／Xcode 少了 iOS 元件 | 打開 Xcode 完成安裝，到 Settings › Components 安裝 iOS |
+| 請登入 Apple ID | Xcode › Settings › Accounts，按 ＋ 加入帳號 |
+| 第一次安裝需要傳輸線 | 接上傳輸線並解鎖 iPhone，再按「再試一次」 |
+| 安裝沒有完成 | 解鎖 iPhone 再試；Wi‑Fi 不穩時改用傳輸線 |
+| 最多同時安裝 3 個自簽 App | 免費帳號的限制，先從 iPhone 刪除一個自簽 App |
+| 打開時顯示「不受信任的開發者」 | 見步驟 2 的「信任」 |
+| 通道沒有開啟 | 打開 WireGuard 的 GeoFly 開關。開過其他 VPN 的話，要重新打開 |
+| 只有行動網路時連不上 | 先連上 Wi‑Fi 開始模擬。也可以試試開啟飛航模式再傳送，成功後關閉（尚未實測） |
+| 配對已失效 | 在 Mac 刪除 `~/Library/Application Support/GeoFly/pairings` 裡的檔案，接上傳輸線重新安裝 |
+
+安裝記錄在 `~/Library/Logs/GeoFly-iPhone.log`，公開貼出前請先檢查，裡面可能有裝置識別碼和 Apple ID。
+
+**配對檔是手機的鑰匙。** `pairings` 資料夾裡的檔案不要傳給別人，也不要上傳。
+
 ## 遇到問題
 
 | 狀況 | 解決方式 |
@@ -81,14 +149,18 @@ GeoFly 右上角顯示手機名稱和**綠燈**就完成了。第一次可能要
 
 ## 自己建置
 
-需要 Xcode Command Line Tools 和 [uv](https://docs.astral.sh/uv/)：
+需要 Xcode、[uv](https://docs.astral.sh/uv/) 和 Rust：
 
 ```bash
-xcode-select --install
+brew install uv rustup
 ```
 
 ```bash
-brew install uv
+/opt/homebrew/opt/rustup/bin/rustup default stable
+```
+
+```bash
+/opt/homebrew/opt/rustup/bin/rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 ```
 
 按本頁綠色的 **Code** 按鈕取得專案，在專案資料夾執行：
@@ -106,6 +178,9 @@ brew install uv
 | `Sources/GeoFly` | SwiftUI 介面與狀態 |
 | `Sources/GeoFlyCore` | 座標與路線計算 |
 | `backend/geofly_helper.py` | 透過 pymobiledevice3 與 iPhone 溝通，以 JSON lines 和 App 交換訊息 |
+| `backend/install_iphone.py` | 用 Xcode 簽章，並把 iPhone 版裝進手機 |
+| `ios/GeoFly` | iPhone 版介面 |
+| `ios/core` | iPhone 版的 Rust 核心：手機內的 WireGuard 對端，以及定位模擬 |
 
 測試（`swift test` 需要完整的 Xcode；後端測試要先建置過一次）：
 
@@ -115,6 +190,14 @@ swift test
 
 ```bash
 .build/python-runtime/bin/python3.13 backend/test_geofly_helper.py
+```
+
+```bash
+.build/python-runtime/bin/python3.13 backend/test_install_iphone.py
+```
+
+```bash
+/opt/homebrew/opt/rustup/bin/cargo test --manifest-path ios/core/Cargo.toml --features probe
 ```
 
 不接手機測試介面，會出現兩台虛擬 iPhone：
@@ -131,4 +214,6 @@ open --env GEOFLY_FAKE=1 dist/GeoFly.app
 
 ## 授權
 
-GeoFly 以 [GPL‑3.0](LICENSE) 授權釋出，使用並內附 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)（GPL‑3.0）。
+GeoFly 以 [GPL‑3.0](LICENSE) 授權釋出，使用並內附 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)（GPL‑3.0）。iPhone 版使用 [idevice](https://github.com/jkcoxson/idevice)（MIT）和 [BoringTun](https://github.com/cloudflare/boringtun)（BSD‑3‑Clause）。
+
+WireGuard 是 Jason A. Donenfeld 的註冊商標，本專案與其無關。

@@ -2,11 +2,19 @@ import SwiftUI
 
 extension Color {
     /// iOS blue, lifted in dark mode so it stays legible on glass.
+    #if os(macOS)
     static let fly = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             ? NSColor(srgbRed: 0.30, green: 0.66, blue: 1, alpha: 1)
             : NSColor(srgbRed: 0, green: 0.48, blue: 1, alpha: 1)
     })
+    #else
+    static let fly = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.30, green: 0.66, blue: 1, alpha: 1)
+            : UIColor(red: 0, green: 0.48, blue: 1, alpha: 1)
+    })
+    #endif
 }
 
 /// Liquid Glass look built from materials, so it also works on macOS 14 and 15.

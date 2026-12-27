@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/GeoFly.app with its own Python inside. Needs Xcode and uv.
+# Builds dist/GeoFly.app with its own Python inside. Needs Xcode, uv and Rust.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=3.13
@@ -9,6 +9,12 @@ STAMP="$PY $(cat backend/requirements.txt)"
 
 # Keep this Mac's folder names out of the finished app.
 swift build -c release -Xswiftc -gnone
+
+# The iPhone app's engine: skipped while its source has not changed.
+CORE=ios/build/iphoneos/libgeofly_core.a
+if [ ! -f "$CORE" ] || [ ! -f ios/build/macos/geofly-probe ] || [ -n "$(find ios/core/src ios/core/Cargo.* ios/scripts -newer "$CORE")" ]; then
+    ios/scripts/build_core.sh
+fi
 
 # The Python runtime is slow to assemble, so keep it until the requirements change.
 if [ "$(cat "$RUNTIME/.stamp" 2>/dev/null || true)" != "$STAMP" ]; then
@@ -41,7 +47,16 @@ cp .build/release/GeoFly "$APP/Contents/MacOS/"
 strip -S -x "$APP/Contents/MacOS/GeoFly"
 cp -R "$RUNTIME" "$APP/Contents/Resources/python"
 rm "$APP/Contents/Resources/python/.stamp"
-cp backend/geofly_helper.py .build/GeoFly.icns "$APP/Contents/Resources/"
+cp backend/geofly_helper.py backend/install_iphone.py .build/GeoFly.icns ios/build/macos/geofly-probe "$APP/Contents/Resources/"
+# The iPhone app travels as source: every Mac signs it with its own Apple ID.
+IPHONE="$APP/Contents/Resources/iphone"
+mkdir -p "$IPHONE/ios/build/iphoneos" "$IPHONE/ios/core" "$IPHONE/ios/GeoFly.xcodeproj" "$IPHONE/Sources/GeoFlyCore" "$IPHONE/Sources/GeoFly"
+cp -R ios/GeoFly ios/Info.plist "$IPHONE/ios/"
+cp ios/GeoFly.xcodeproj/project.pbxproj "$IPHONE/ios/GeoFly.xcodeproj/"
+cp ios/core/geofly_core.h "$IPHONE/ios/core/"
+cp "$CORE" "$IPHONE/ios/build/iphoneos/"
+cp Sources/GeoFlyCore/Geo.swift "$IPHONE/Sources/GeoFlyCore/"
+cp Sources/GeoFly/Glass.swift "$IPHONE/Sources/GeoFly/"
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -51,8 +66,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>CFBundleExecutable</key><string>GeoFly</string>
     <key>CFBundleIconFile</key><string>GeoFly</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.2.0</string>
-    <key>CFBundleVersion</key><string>3</string>
+    <key>CFBundleShortVersionString</key><string>1.3.0</string>
+    <key>CFBundleVersion</key><string>4</string>
     <key>CFBundleDevelopmentRegion</key><string>zh-Hant</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
